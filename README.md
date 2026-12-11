@@ -237,6 +237,31 @@ The mixture proportions of the population of assigned individuals can also be es
 WGSassign --pop_like ./out/nonbreeding/${outname2}.pop_like.txt --pop_like_IDs ${data_dir}/${nonbreeding_IDs} --get_em_mix --out ./out/nonbreeding/${outname2}
 ```
 
+## Leave-one-out frequency handling
+
+LOO evaluation excludes the focal fish only from its own population's frequency
+estimate. Alternative populations use their complete-reference estimates.
+`glassy.loo` works on a private frequency matrix, restores the focal column
+after each fish, and leaves its supplied `af` argument unchanged. This corrects
+earlier behavior in which a previous fish's exclusion could persist in an
+alternative population and make scores depend on sample order.
+
+The correction applies to any number of reference populations and also to
+`--loo_downsampled_beagle`: frequency estimation still uses the full-depth
+training data, while likelihood evaluation uses the supplied downsampled GLs.
+Each population requires at least two reference fish. Existing frequency
+clipping, partition output, and the function return signature are retained.
+`glassy.LOO_REFERENCE_AF_POLICY` reports `restore_full_reference_v1` for callers
+that need to verify the correction in an editable installation. This change
+does not add mixed-parental-ancestry likelihoods.
+
+Regression tests use the compiled estimator and independently evaluated
+likelihoods, including sample reordering and immutable input frequencies:
+
+```sh
+python -m unittest discover -s tests -p 'test_loo.py'
+```
+
 ## Acknowledgements
 
 This study was funded by a Cooperative Agreement with the Alaska Department of Fish and Game (23-011) and an NSF CAREER award (008933-00002) to KCR. This work utilized the Alpine high performance computing resource at the University of Colorado Boulder. Alpine is jointly funded by the University of Colorado Boulder, the University of Colorado Anschutz, Colorado State University, and the National Science Foundation (award 2201538).
